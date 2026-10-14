@@ -1,0 +1,61 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.4.1'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.bzrkv'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	// Сначала компиляция и процессор Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	// Затем библиотека MapStruct
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+	// Затем связка Lombok + MapStruct (чтобы они видели друг друга)
+	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+	// В самом конце процессор MapStruct
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+	// Секция для тестов
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-web'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.boot:spring-boot-test'
+	testCompileOnly 'org.projectlombok:lombok'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-test-autoconfigure'
+
+	// Поддержка Testcontainers в Spring Boot
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+
+	// Модуль Testcontainers специально для PostgreSQL
+	testImplementation 'org.testcontainers:postgresql'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+dependencyManagement {
+	imports {
+		mavenBom "org.testcontainers:testcontainers-bom:1.20.4"
+	}
+}
+

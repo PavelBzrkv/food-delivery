@@ -1,0 +1,9 @@
+POST http://localhost:8080/api/dishes
+Content-Type: application/json
+
+{
+  "name": "Пицца Маргарита",
+  "description": "Классическая пицца с томатами и моцареллой",
+  "price": 450.00,
+  "imageUrl": "/images/margherita.png"
+}

@@ -1,0 +1,69 @@
+package com.bzrkv.food_delivery.integration;
+
+import com.bzrkv.food_delivery.dto.request.DishRequestDTO;
+import com.bzrkv.food_delivery.dto.response.DishResponseDTO;
+import com.bzrkv.food_delivery.model.Category;
+import com.bzrkv.food_delivery.model.Dish;
+import com.bzrkv.food_delivery.repository.CategoryRepository;
+import com.bzrkv.food_delivery.repository.DishRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+
+public class DishIntegrationTest extends BaseIntegrationTest {
+    @Autowired
+    private TestRestTemplate restTemplate;
+
+    @Autowired
+    private DishRepository dishRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @AfterEach
+    void tearDown() {
+        dishRepository.deleteAll();
+        categoryRepository.deleteAll();
+    }
+
+    @Test
+    void shouldCreateDishSuccessfully() {
+        Category category = new Category();
+        category.setName("Пицца");
+        Category pizzaCategory = categoryRepository.save(category);
+
+        DishRequestDTO request = new DishRequestDTO("Пицца Маргарита", "Томаты, моцарелла, базилик",
+                BigDecimal.valueOf(550.0), "urlimagine", pizzaCategory.getId());
+
+
+        var response = restTemplate.postForEntity("/api/dishes", request,
+                DishResponseDTO.class);
+
+        // Шаг 1. Проверяем HTTP-ответ от контроллера
+        // Проверяем, что сервер вернул успешный статус (200 OK или 201 CREATED)
+        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+        // Проверяем, что тело ответа от API пришло и оно не пустое
+        assertThat(response.getBody()).isNotNull();
+        // Проверяем, что в DTO ответа вернулось правильное имя блюда
+        assertThat(response.getBody().getName()).isEqualTo("Пицца Маргарита");
+
+        // Шаг 2. Проверяем реальное состояние базы данных PostgreSQL в Docker
+        var dishesInDb = dishRepository.findAll();
+        // Проверяем, что в таблице появилась ровно 1 запись
+        assertThat(dishesInDb).hasSize(1);
+        // Берем это блюдо из базы и проверяем его поля
+        var savedDish = dishesInDb.get(0);
+        assertThat(savedDish.getName()).isEqualTo("Пицца Маргарита");
+        assertThat(savedDish.getDescription()).isEqualTo("Томаты, моцарелла, базилик");
+        assertThat(savedDish.getImageUrl()).isEqualTo("urlimagine");
+        // Проверяем, что база данных автоматически сгенерировала ID для блюда
+        assertThat(savedDish.getId()).isNotNull();
+
+
+    }
+}
