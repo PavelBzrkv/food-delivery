@@ -1,9 +1,6 @@
 package com.bzrkv.food_delivery.service;
 
-import com.bzrkv.food_delivery.model.Cart;
-import com.bzrkv.food_delivery.model.Order;
-import com.bzrkv.food_delivery.model.OrderStatus;
-import com.bzrkv.food_delivery.model.User;
+import com.bzrkv.food_delivery.model.*;
 import com.bzrkv.food_delivery.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,8 +47,7 @@ public class OrderServiceTest {
         // Arrange (Настройка): если сервис ищет заказ с ID 1, возвращаем наш testOrder
         when(orderRepository.save(any(Order.class)))
                 .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
-        when(orderRepository.findById(1L))
-                .thenReturn(Optional.of(testOrder));
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(testOrder));
 
         // Act (Действие): вызываем метод смены статуса на готовку
         Order updatedOrder = orderService.updateStatus(1L, OrderStatus.PAID);
@@ -65,7 +62,7 @@ public class OrderServiceTest {
 
     @Test
     @DisplayName("Ошибка при нарушении цепочки статусов")
-    void updateStatus_InvalideTransaction_ThrowsException() {
+    void updateStatus_InvalidTransition_ThrowsException() {
         // 1. Arrange: Настрой orderRepository.findById(1L) так, чтобы он возвращал Optional.of(testOrder)
         when(orderRepository.findById(1L)).thenReturn(Optional.of(testOrder));
 
@@ -100,10 +97,51 @@ public class OrderServiceTest {
         verify(cartService, times(1)).clearCart(1L);
         verify(orderRepository, times(1)).save(any(Order.class));
 
+    }
 
+    @Test
+    @DisplayName("Успешное создание заказа со счетом стоимости позиций")
+    void createOrder_WithItems_CalculateTotalPrice() {
+        Cart currentCart = new Cart();
 
+        Dish dishOne = new Dish();
+        dishOne.setPrice(new BigDecimal("100.00"));
+        Dish dishTwo = new Dish();
+        dishTwo.setPrice(new BigDecimal("200.00"));
 
+        CartItem cartItem1 = new CartItem();
+        cartItem1.setDish(dishOne);
+        cartItem1.setQuantity(2);
+        CartItem cartItem2 = new CartItem();
+        cartItem2.setDish(dishTwo);
+        cartItem2.setQuantity(3);
 
+        currentCart.setCartItems(List.of(cartItem1, cartItem2));
+
+        when(cartService.getCartByUserId(1L)).thenReturn(currentCart);
+        when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
+
+        Order createOrder = orderService.createOrder(1L);
+
+        assertNotNull(createOrder);
+        //assertEquals(new BigDecimal("800.00"), createOrder.getTotalPrice());
+        assertEquals(0, new BigDecimal("800.00").compareTo(createOrder.getTotalPrice()));
+
+        verify(cartService).clearCart(1L);
+        verify(orderRepository).save(any(Order.class));
+    }
+
+    @Test
+    @DisplayName("Ошибка при получении заказа по несуществующему ID")
+    void getOrderById_ThrowsException_WhenOrderNotFound() {
+
+        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(RuntimeException.class, ()
+                        -> orderService.getOrderById(999L));
+
+        assertEquals("Заказ не найден", exception.getMessage());
     }
 
 }
