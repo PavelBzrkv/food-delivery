@@ -3,10 +3,10 @@ package com.bzrkv.food_delivery.integration;
 import com.bzrkv.food_delivery.dto.request.DishRequestDTO;
 import com.bzrkv.food_delivery.dto.response.DishResponseDTO;
 import com.bzrkv.food_delivery.model.Category;
-import com.bzrkv.food_delivery.model.Dish;
 import com.bzrkv.food_delivery.repository.CategoryRepository;
 import com.bzrkv.food_delivery.repository.DishRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -56,6 +56,7 @@ public class DishIntegrationTest extends BaseIntegrationTest {
         var dishesInDb = dishRepository.findAll();
         // Проверяем, что в таблице появилась ровно 1 запись
         assertThat(dishesInDb).hasSize(1);
+
         // Берем это блюдо из базы и проверяем его поля
         var savedDish = dishesInDb.get(0);
         assertThat(savedDish.getName()).isEqualTo("Пицца Маргарита");
@@ -63,7 +64,21 @@ public class DishIntegrationTest extends BaseIntegrationTest {
         assertThat(savedDish.getImageUrl()).isEqualTo("urlimagine");
         // Проверяем, что база данных автоматически сгенерировала ID для блюда
         assertThat(savedDish.getId()).isNotNull();
+    }
 
+    @Test
+    @DisplayName("Ошибка создания блюда, если указанной категории не существует")
+    void shouldReturn4xxWhenCategoryDoesNotExist() {
+        DishRequestDTO request = new DishRequestDTO("Пицца Маргарита", "Томаты, моцарелла, базилик",
+                BigDecimal.valueOf(550.0), "urlimagine", 999L);
 
+        var response = restTemplate.postForEntity("/api/dishes", request,
+                Object.class);
+
+        assertThat(response.getStatusCode().is4xxClientError()).isTrue();
+
+        var dishesInDb = dishRepository.findAll();
+
+        assertThat(dishesInDb.isEmpty()).isTrue();
     }
 }
