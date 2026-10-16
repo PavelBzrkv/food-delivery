@@ -1,15 +1,15 @@
 package com.bzrkv.food_delivery.service;
 
+import com.bzrkv.food_delivery.exception.ResourceNotFoundException;
 import com.bzrkv.food_delivery.model.Cart;
 import com.bzrkv.food_delivery.model.CartItem;
 import com.bzrkv.food_delivery.model.Dish;
-import com.bzrkv.food_delivery.model.User;
-import com.bzrkv.food_delivery.repository.CartItemRepository;
 import com.bzrkv.food_delivery.repository.CartRepository;
 import com.bzrkv.food_delivery.repository.DishRepository;
 import com.bzrkv.food_delivery.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -18,7 +18,6 @@ import java.util.Optional;
 public class CartService {
 
     private final CartRepository cartRepository;
-    private final CartItemRepository cartItemRepository;
     private final DishRepository dishRepository;
     private final UserRepository userRepository;
 
@@ -27,7 +26,7 @@ public class CartService {
         return cartRepository.findByUserId(userId).orElseGet(() -> {
             // Если корзины нет — ищем пользователя
             var user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalArgumentException("Пользователь не найден с id: " + userId));
+                    .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден с id: " + userId));
 
             // Создаем для него новую корзину
             Cart newCart = new Cart();
@@ -39,11 +38,12 @@ public class CartService {
     }
 
     // Добавляем блюдо в корзину
+    @Transactional
     public Cart addDishToCart(Long userId, Long dishId, Integer quantity) {
         Cart userCart = getCartByUserId(userId);
         Dish currentDish = dishRepository.findById(dishId)
                 .orElseThrow(()
-                        -> new RuntimeException("Блюдо не найдено"));
+                        -> new ResourceNotFoundException("Блюдо не найдено"));
 
         Optional<CartItem> existingItem = userCart.getCartItems().stream()
                 .filter(item -> item.getDish().getId().equals(dishId))
