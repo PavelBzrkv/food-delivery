@@ -1,5 +1,6 @@
 package com.bzrkv.food_delivery.service;
 
+import com.bzrkv.food_delivery.exception.ResourceNotFoundException;
 import com.bzrkv.food_delivery.model.*;
 import com.bzrkv.food_delivery.repository.DishRepository;
 import com.bzrkv.food_delivery.repository.OrderItemRepository;
@@ -67,7 +68,7 @@ public class OrderService {
     public Order getOrderById(Long id) {
         return orderRepository.findById(id)
                 .orElseThrow(()
-                        -> new RuntimeException("Заказ не найден"));
+                        -> new ResourceNotFoundException("Заказ не найден"));
     }
 
     public List<Order> getOrdersByUserId(Long userId) {

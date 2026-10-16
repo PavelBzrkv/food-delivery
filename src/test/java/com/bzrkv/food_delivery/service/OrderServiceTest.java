@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -42,7 +43,7 @@ public class OrderServiceTest {
     }
 
     @Test
-    @DisplayName("Успешная смена статуса заказа с CREATED на COOKING")
+    @DisplayName("Успешная смена статуса заказа с CREATED на PAID")
     void updateStatus_Success() {
         // Arrange (Настройка): если сервис ищет заказ с ID 1, возвращаем наш testOrder
         when(orderRepository.save(any(Order.class)))
@@ -139,9 +140,90 @@ public class OrderServiceTest {
         when(orderRepository.findById(999L)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(RuntimeException.class, ()
-                        -> orderService.getOrderById(999L));
+                -> orderService.getOrderById(999L));
 
         assertEquals("Заказ не найден", exception.getMessage());
     }
 
+    @Test
+    @DisplayName("Ошибка обновления статуса, если заказ не найден")
+    void updateStatus_ThrowsNotFound_WhenOrderDoesNotExist() {
+        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+
+        var exception = assertThrows(ResponseStatusException.class,
+                () -> orderService.updateStatus(999L, OrderStatus.PAID));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Заказ с ID 999 не найден"));
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    @DisplayName("Ошибка при попытке оплатить уже доставляемый заказ")
+    void updateStatus_PaidWhenDelivering_ThrowsException() {
+        Order deliveringOrder = new Order();
+        deliveringOrder.setId(1L);
+        deliveringOrder.setStatus(OrderStatus.DELIVERING);
+
+        when(orderRepository.findById(1l)).thenReturn(Optional.of(deliveringOrder));
+
+        var exception = assertThrows(ResponseStatusException.class,
+                () -> orderService.updateStatus(1L, OrderStatus.PAID));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Оплатить можно только созданный заказ!"));
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    @DisplayName("Ошибка при попытке доставить не оплаченный заказ")
+    void updateStatus_DeliveringWhenCreated_ThrowsException(){
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(testOrder));
+
+        var exception = assertThrows(ResponseStatusException.class,
+                () -> orderService.updateStatus(1L, OrderStatus.DELIVERING));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Передать в доставку можно только оплаченный заказ!"));
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+    @Test
+    @DisplayName("Ошибка при попытке завершить не доставленный заказ")
+    void updateStatus_DeliveredThenPaid_ThrowsException(){
+        Order paidOrder = new Order();
+        paidOrder.setId(1L);
+        paidOrder.setStatus(OrderStatus.PAID);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(paidOrder));
+
+        var exception = assertThrows(ResponseStatusException.class,
+                ()-> orderService.updateStatus(1L, OrderStatus.DELIVERED));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Завершить можно только тот заказ, который находится в доставке!"));
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    @DisplayName("Ошибка при попытке создать доставленный заказ")
+    void updateStatus_CreatedThenDelivering_ThrowsException(){
+        Order deliveringOrder = new Order();
+        deliveringOrder.setId(1L);
+        deliveringOrder.setStatus(OrderStatus.DELIVERING);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(deliveringOrder));
+
+        var exception = assertThrows(ResponseStatusException.class,
+                () -> orderService.updateStatus(1L, OrderStatus.CREATED));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Нельзя вернуть уже доставленный заказ в статус нового!"));
+
+        verify(orderRepository, never()).save(any(Order.class));
+
+    }
 }

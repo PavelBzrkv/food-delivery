@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -56,17 +57,17 @@ public class OrderController {
         return ResponseEntity.ok(mapToResponseDTO(updateOrder));
     }
 
-    private OrderResponseDTO mapToResponseDTO(Order updateOrder) {
+    private OrderResponseDTO mapToResponseDTO(Order currentOrder) {
         OrderResponseDTO orderResponseDTO = new OrderResponseDTO();
-        orderResponseDTO.setId(updateOrder.getId());
-        orderResponseDTO.setOrderStatus(updateOrder.getStatus());
-        orderResponseDTO.setLocalDateTime(updateOrder.getCreatedAt());
-        orderResponseDTO.setTotalPrice(updateOrder.getTotalPrice());
-        orderResponseDTO.setUserId(updateOrder.getUser().getId());
-        orderResponseDTO.setUsername(updateOrder.getUser().getUsername());
+        orderResponseDTO.setId(currentOrder.getId());
+        orderResponseDTO.setOrderStatus(currentOrder.getStatus());
+        orderResponseDTO.setLocalDateTime(currentOrder.getCreatedAt());
+        orderResponseDTO.setTotalPrice(currentOrder.getTotalPrice());
+        orderResponseDTO.setUserId(currentOrder.getUser().getId());
+        orderResponseDTO.setUsername(currentOrder.getUser().getUsername());
 
-        List<OrderItemResponseDTO> dtoList = new java.util.ArrayList<>();
-        for (OrderItem item : updateOrder.getOrderItems()) {
+        List<OrderItemResponseDTO> dtoList = new ArrayList<>();
+        for (OrderItem item : currentOrder.getOrderItems()) {
             OrderItemResponseDTO itemDTO = new OrderItemResponseDTO();
             itemDTO.setId(item.getId());
             itemDTO.setName(item.getDish().getName());
