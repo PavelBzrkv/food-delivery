@@ -4,7 +4,6 @@ import com.bzrkv.food_delivery.dto.request.CartRequestDTO;
 import com.bzrkv.food_delivery.dto.response.CartResponseDTO;
 import com.bzrkv.food_delivery.mapper.CartMapper;
 import com.bzrkv.food_delivery.model.Cart;
-import com.bzrkv.food_delivery.model.Dish;
 import com.bzrkv.food_delivery.service.CartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +27,7 @@ public class CartController {
     @PostMapping("/{userId}/add")
     public CartResponseDTO addDishToCart(@PathVariable Long userId, @RequestBody CartRequestDTO cartRequestDTO) {
         Cart updateCart = cartService.addDishToCart(userId, cartRequestDTO.getDishId(), cartRequestDTO.getQuantity());
-       return convertToResponseDTO(updateCart);
+        return convertToResponseDTO(updateCart);
     }
 
     @DeleteMapping("/{userId}/clear")
