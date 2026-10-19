@@ -19,7 +19,6 @@ public class UserService {
                     org.springframework.http.HttpStatus.BAD_REQUEST,
                     "Такой пользователь уже существует");
         }
-
         if (userRepository.existsByEmail(user.getEmail()) == true) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST,
@@ -29,4 +28,6 @@ public class UserService {
 
             return userRepository.save(user);
         }
+
+
 }
