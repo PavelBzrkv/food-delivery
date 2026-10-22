@@ -32,7 +32,6 @@ public class ReviewService {
         if (rating == null || rating < 1 || rating > 5) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Оценка должна быть в диапазоне от 1 до 5");
         }
-
         // Поиск пользователя и блюда
         User user = userRepository.findById(userId).orElseThrow(()
                 -> new ResourceNotFoundException("Пользователь не найден"));
@@ -50,14 +49,14 @@ public class ReviewService {
 
         // Динамический пересчет среднего рейтинга блюда
         List<Review> reviewsList = reviewRepository.findByDishId(dishId);
-        double sum = 0.0;
+        double sum = rating;
         for (Review review : reviewsList) {
             sum += review.getRating();
         }
-        double averageRating = reviewsList.isEmpty() ? 0.0 : sum / reviewsList.size();
+        double averageRating = reviewsList.isEmpty() ? sum / 1 : sum / (reviewsList.size() + 1);
 
         // Округляем до одного знака после запятой
-        double roundedRating = Math.round(averageRating * 10.0) / 10;
+        double roundedRating = Math.round(averageRating * 10.0) / 10.0;
 
         // Обновление и сохранение сущности блюда
         dish.setAverageRating(roundedRating);
