@@ -25,8 +25,8 @@ public class CartService {
     public Cart getCartByUserId(Long userId) {
         return cartRepository.findByUserId(userId).orElseGet(() -> {
             // Если корзины нет — ищем пользователя
-            var user = userRepository.findById(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден с id: " + userId));
+            var user = userRepository.findById(userId).orElseThrow(
+                    () -> new ResourceNotFoundException("Пользователь не найден с id: " + userId));
 
             // Создаем для него новую корзину
             Cart newCart = new Cart();
@@ -71,5 +71,4 @@ public class CartService {
         userCart.getCartItems().clear();
         cartRepository.save(userCart);
     }
-
 }
