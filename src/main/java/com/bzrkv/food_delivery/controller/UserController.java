@@ -1,6 +1,8 @@
 package com.bzrkv.food_delivery.controller;
 
+import com.bzrkv.food_delivery.dto.request.UserRequestDTO;
 import com.bzrkv.food_delivery.dto.response.UserResponseDTO;
+import com.bzrkv.food_delivery.mapper.UserMapper;
 import com.bzrkv.food_delivery.model.User;
 import com.bzrkv.food_delivery.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -15,15 +17,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final UserMapper userMapper;
 
     @PostMapping
-    public UserResponseDTO registerUser(@RequestBody User user) {
+    public UserResponseDTO registerUser(@RequestBody UserRequestDTO userRequestDTO) {
+        // 1. Переводим входящий DTO в сущность User
+        User user = userMapper.toEntity(userRequestDTO);
+
+        // 2. Отправляем в сервис (где проставится роль и захешируется пароль)
         User savedUser = userService.registerUser(user);
 
-
-        return new UserResponseDTO(savedUser.getId(),
-                savedUser.getUsername(), savedUser.getEmail());
+        return userMapper.toResponseDTO(savedUser);
     }
-
-
 }

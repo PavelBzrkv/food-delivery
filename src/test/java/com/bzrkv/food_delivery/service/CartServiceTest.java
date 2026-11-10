@@ -161,7 +161,7 @@ public class CartServiceTest {
 
         cartService.clearCart(testUser.getId());
 
-        assertEquals(0 , testCart.getCartItems().size());
+        assertEquals(0, testCart.getCartItems().size());
 
         verify(cartRepository).save(any(Cart.class));
     }

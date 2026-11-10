@@ -5,11 +5,13 @@ import com.bzrkv.food_delivery.dto.response.DishResponseDTO;
 import com.bzrkv.food_delivery.model.Category;
 import com.bzrkv.food_delivery.repository.CategoryRepository;
 import com.bzrkv.food_delivery.repository.DishRepository;
+import org.assertj.core.api.AssertionsForClassTypes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 
@@ -40,17 +42,19 @@ public class DishIntegrationTest extends BaseIntegrationTest {
         DishRequestDTO request = new DishRequestDTO("Пицца Маргарита", "Томаты, моцарелла, базилик",
                 BigDecimal.valueOf(550.0), "urlimagine", pizzaCategory.getId());
 
-
         var response = restTemplate.postForEntity("/api/dishes", request,
                 DishResponseDTO.class);
 
         // Шаг 1. Проверяем HTTP-ответ от контроллера
         // Проверяем, что сервер вернул успешный статус (200 OK или 201 CREATED)
-        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         // Проверяем, что тело ответа от API пришло и оно не пустое
         assertThat(response.getBody()).isNotNull();
         // Проверяем, что в DTO ответа вернулось правильное имя блюда
         assertThat(response.getBody().getName()).isEqualTo("Пицца Маргарита");
+        assertThat(response.getBody().getDescription()).isEqualTo("Томаты, моцарелла, базилик");
+        assertThat(response.getBody().getPrice()).isEqualByComparingTo("550.0");
+        assertThat(response.getBody().getImageUrl()).isEqualTo("urlimagine");
 
         // Шаг 2. Проверяем реальное состояние базы данных PostgreSQL в Docker
         var dishesInDb = dishRepository.findAll();
@@ -75,7 +79,7 @@ public class DishIntegrationTest extends BaseIntegrationTest {
         var response = restTemplate.postForEntity("/api/dishes", request,
                 Object.class);
 
-        assertThat(response.getStatusCode().is4xxClientError()).isTrue();
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
         var dishesInDb = dishRepository.findAll();
 
