@@ -65,6 +65,7 @@ public class ReviewService {
         return reviewRepository.save(newReview);
     }
 
+    @Transactional(readOnly = true)
     public List<Review> getAllReviewsByDishId(Long dishId) {
         return reviewRepository.findByDishId(dishId);
     }
