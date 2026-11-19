@@ -52,6 +52,8 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-test-autoconfigure'
 
+	testImplementation 'org.springframework.security:spring-security-test'
+
 	// Поддержка Testcontainers в Spring Boot
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 

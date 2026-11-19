@@ -1,10 +1,9 @@
 package com.bzrkv.food_delivery;
 
+import com.bzrkv.food_delivery.integration.BaseIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class FoodDeliveryApplicationTests {
+class FoodDeliveryApplicationTests extends BaseIntegrationTest {
 
 	@Test
 	void contextLoads() {

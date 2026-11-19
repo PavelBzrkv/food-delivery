@@ -2,9 +2,9 @@ package com.bzrkv.food_delivery.integration;
 
 import com.bzrkv.food_delivery.dto.request.UserRequestDTO;
 import com.bzrkv.food_delivery.dto.response.UserResponseDTO;
+import com.bzrkv.food_delivery.model.Role;
 import com.bzrkv.food_delivery.model.User;
 import com.bzrkv.food_delivery.repository.UserRepository;
-import org.assertj.core.api.AssertionsForClassTypes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
 
-import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class UserIntegrationTest extends BaseIntegrationTest {
@@ -30,7 +29,7 @@ public class UserIntegrationTest extends BaseIntegrationTest {
         existingUser.setUsername("Ivan");
         existingUser.setPassword("some_pwd");
         existingUser.setEmail("Ivan@mail.com");
-        existingUser.setRole("USER");
+        existingUser.setRole(Role.USER);
     }
 
     @AfterEach
@@ -55,7 +54,7 @@ public class UserIntegrationTest extends BaseIntegrationTest {
         var savedUser = userInDb.get(0);
         assertThat(savedUser.getUsername()).isEqualTo("Ivan");
         assertThat(savedUser.getEmail()).isEqualTo("Ivan@mail.com");
-        assertThat(savedUser.getRole()).isEqualTo("USER");
+        assertThat(savedUser.getRole()).isEqualTo(Role.USER);
         assertThat(savedUser.getId()).isNotNull();
     }
 

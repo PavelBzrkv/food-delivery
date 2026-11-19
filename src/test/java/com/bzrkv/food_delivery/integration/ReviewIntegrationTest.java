@@ -2,10 +2,7 @@ package com.bzrkv.food_delivery.integration;
 
 import com.bzrkv.food_delivery.dto.request.ReviewRequestDTO;
 import com.bzrkv.food_delivery.dto.response.ReviewResponseDTO;
-import com.bzrkv.food_delivery.model.Category;
-import com.bzrkv.food_delivery.model.Dish;
-import com.bzrkv.food_delivery.model.Review;
-import com.bzrkv.food_delivery.model.User;
+import com.bzrkv.food_delivery.model.*;
 import com.bzrkv.food_delivery.repository.CategoryRepository;
 import com.bzrkv.food_delivery.repository.DishRepository;
 import com.bzrkv.food_delivery.repository.ReviewRepository;
@@ -13,11 +10,16 @@ import com.bzrkv.food_delivery.repository.UserRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bzrkv.food_delivery.security.CustomUserDetails;
+import com.bzrkv.food_delivery.security.JwtService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
@@ -39,9 +41,14 @@ public class ReviewIntegrationTest extends BaseIntegrationTest {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Autowired
+    private JwtService jwtService;
+
     private User user;
     private Category pizzaCategory;
     private Dish dish;
+    private String authToken;
+
 
     @BeforeEach
     void setUp() {
@@ -49,8 +56,11 @@ public class ReviewIntegrationTest extends BaseIntegrationTest {
         user.setUsername("Ivan");
         user.setPassword("password");
         user.setEmail("ivan@example.com");
-        user.setRole("USER");
+        user.setRole(Role.USER);
         user = userRepository.save(user);
+
+        // Генерируем реальный JWT-токен для нашего тестового Ивана
+        authToken = jwtService.generateToken(new CustomUserDetails(user));
 
         pizzaCategory = new Category();
         pizzaCategory.setName("Пицца");
@@ -71,9 +81,11 @@ public class ReviewIntegrationTest extends BaseIntegrationTest {
 
     @Test
     void shouldCreateNewReviewSuccess() {
-        ReviewRequestDTO request = new ReviewRequestDTO(user.getId(), dish.getId(), 4, "Testy");
+        ReviewRequestDTO request = new ReviewRequestDTO(dish.getId(), 4, "Testy");
 
-        var response = restTemplate.postForEntity("/api/reviews", request,
+        var response = restTemplate.exchange("/api/reviews",
+                HttpMethod.POST,
+                createAuthEntity(request),
                 ReviewResponseDTO.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -114,31 +126,45 @@ public class ReviewIntegrationTest extends BaseIntegrationTest {
 
     @Test
     void shouldReturnBadRequestWhenRatingIsInvalid() {
-        var request = new ReviewRequestDTO(user.getId(), dish.getId(), 6, "Слишком высокая оценка");
+        var request = new ReviewRequestDTO(dish.getId(), 6, "Слишком высокая оценка");
 
-        var response = restTemplate.postForEntity("/api/reviews", request, Object.class);
+        var response = restTemplate.exchange("/api/reviews",
+                HttpMethod.POST,
+                createAuthEntity(request),
+                Object.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(reviewRepository.findAll()).isEmpty();
     }
 
     @Test
-    void shouldReturnNotFoundWhenUserDoesNotExist() {
-        var request = new ReviewRequestDTO(99999L, dish.getId(), 5, "Отзыв от несуществующего юзера");
+    void shouldReturnForbiddenWhenUserIsNotAuthenticated() {
+        var request = new ReviewRequestDTO(dish.getId(), 5, "Отзыв от несуществующего юзера");
 
-        var response = restTemplate.postForEntity("/api/reviews", request, Object.class);
+        var response = restTemplate.postForEntity("/api/reviews",
+                request,
+                Object.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(reviewRepository.findAll()).isEmpty();
     }
 
     @Test
     void shouldReturnNotFoundWhenDishDoesNotExist() {
-        var request = new ReviewRequestDTO(user.getId(), 99999L, 5, "Отзыв на несуществующее блюдо");
+        var request = new ReviewRequestDTO(99999L, 5, "Отзыв на несуществующее блюдо");
 
-        var response = restTemplate.postForEntity("/api/reviews", request, Object.class);
+        var response = restTemplate.exchange("/api/reviews",
+                HttpMethod.POST,
+                createAuthEntity(request),
+                Object.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(reviewRepository.findAll()).isEmpty();
+    }
+
+    private <T> HttpEntity<T> createAuthEntity(T body) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(authToken);
+        return new HttpEntity<>(body, headers);
     }
 }
