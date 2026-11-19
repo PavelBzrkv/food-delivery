@@ -1,8 +1,10 @@
 package com.bzrkv.food_delivery.service;
 
+import com.bzrkv.food_delivery.model.Role;
 import com.bzrkv.food_delivery.model.User;
 import com.bzrkv.food_delivery.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public User registerUser(User user) {
@@ -24,10 +27,11 @@ public class UserService {
                     org.springframework.http.HttpStatus.BAD_REQUEST,
                     "Такой email уже существует");
         }
-            user.setRole("USER");
+        user.setRole(Role.USER);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-            return userRepository.save(user);
-        }
+        return userRepository.save(user);
+    }
 
 
 }

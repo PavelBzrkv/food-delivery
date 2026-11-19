@@ -36,6 +36,8 @@ dependencies {
 	// Миграции БД
 	implementation 'org.flywaydb:flyway-core'
 	implementation 'org.flywaydb:flyway-database-postgresql'
+	// Spring security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
 
 	// Секция для тестов
 	testImplementation 'org.springframework.boot:spring-boot-starter-web'
