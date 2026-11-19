@@ -14,9 +14,6 @@ import lombok.NoArgsConstructor;
 public class ReviewRequestDTO {
 
     @NotNull
-    private Long userId;
-
-    @NotNull
     private Long dishId;
 
     @NotNull

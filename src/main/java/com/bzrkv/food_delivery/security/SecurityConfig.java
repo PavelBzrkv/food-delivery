@@ -20,13 +20,25 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // Настройка прав(кому что можно)
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        // Публичные эндпоинты (доступны всем без авторизации)
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated()).httpBasic(Customizer.withDefaults());
+                        .requestMatchers(HttpMethod.GET, "/api/dishes/**", "/api/categories/**", "/api/reviews/dish/**").permitAll()
+
+                        // Админские эндпоинты (только для роли ADMIN)
+                        .requestMatchers("/api/dishes/**", "/api/categories/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/orders").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/orders/*/status").hasRole("ADMIN")
+
+                        // Все остальные запросы (корзина, оформление заказа, создание отзыва) — только для авторизованных
+                        .anyRequest().authenticated()
+                )
+                .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }
