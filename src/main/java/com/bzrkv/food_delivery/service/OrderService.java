@@ -106,7 +106,7 @@ public class OrderService {
                 && !order.getStatus().equals(OrderStatus.DELIVERED)) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST,
-                    "Нельзя вернуть уже доставленный заказ в статус нового!");
+                    "Перевести в статус нового можно только уже доставленный заказ!");
         }
         // Устанавливаем новый статус (например: DELIVERING, DELIVERED)
         order.setStatus(newStatus);

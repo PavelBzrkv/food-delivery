@@ -221,7 +221,7 @@ public class OrderServiceTest {
                 () -> orderService.updateStatus(1L, OrderStatus.CREATED));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        assertTrue(exception.getReason().contains("Нельзя вернуть уже доставленный заказ в статус нового!"));
+        assertTrue(exception.getReason().contains("Перевести в статус нового можно только уже доставленный заказ!"));
 
         verify(orderRepository, never()).save(any(Order.class));
 
