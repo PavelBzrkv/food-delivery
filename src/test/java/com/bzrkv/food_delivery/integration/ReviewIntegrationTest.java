@@ -7,9 +7,6 @@ import com.bzrkv.food_delivery.repository.CategoryRepository;
 import com.bzrkv.food_delivery.repository.DishRepository;
 import com.bzrkv.food_delivery.repository.ReviewRepository;
 import com.bzrkv.food_delivery.repository.UserRepository;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.bzrkv.food_delivery.security.CustomUserDetails;
 import com.bzrkv.food_delivery.security.JwtService;
 import org.junit.jupiter.api.AfterEach;
@@ -24,6 +21,8 @@ import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ReviewIntegrationTest extends BaseIntegrationTest {
     @Autowired

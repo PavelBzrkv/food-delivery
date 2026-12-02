@@ -1,6 +1,5 @@
 package com.bzrkv.food_delivery.repository;
 
-import com.bzrkv.food_delivery.model.Dish;
 import com.bzrkv.food_delivery.model.Review;
 import org.springframework.data.jpa.repository.JpaRepository;
 

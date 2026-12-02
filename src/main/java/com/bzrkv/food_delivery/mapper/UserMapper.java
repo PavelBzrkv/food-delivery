@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface UserMapper {
 
-    // Из DTO запроса создаем сущность (роль проставится позже в сервисе)
+    // Из DTO запроса создаем сущность, роль ставится в сервисе
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "role", ignore = true)
     User toEntity(UserRequestDTO dto);

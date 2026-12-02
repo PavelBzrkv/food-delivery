@@ -2,23 +2,30 @@ package com.bzrkv.food_delivery;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-@OpenAPIDefinition(security = @SecurityRequirement(name = "bearerAuth"))
+@OpenAPIDefinition(
+        info = @Info(
+                title = "Food Delivery API",
+                version = "1.0",
+                description = "REST API сервиса доставки еды с ролевой моделью (USER / ADMIN) и JWT-аутентификацией"),
+        security = @SecurityRequirement(name = "bearerAuth")
+)
 @SecurityScheme(
-		name = "bearerAuth",
-		type = SecuritySchemeType.HTTP,
-		scheme = "bearer",
-		bearerFormat = "JWT"
+        name = "bearerAuth",
+        type = SecuritySchemeType.HTTP,
+        scheme = "bearer",
+        bearerFormat = "JWT"
 )
 public class FoodDeliveryApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(FoodDeliveryApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(FoodDeliveryApplication.class, args);
+    }
 
 }

@@ -2,7 +2,6 @@ package com.bzrkv.food_delivery.service;
 
 import com.bzrkv.food_delivery.exception.ResourceNotFoundException;
 import com.bzrkv.food_delivery.model.*;
-import com.bzrkv.food_delivery.repository.DishRepository;
 import com.bzrkv.food_delivery.repository.OrderItemRepository;
 import com.bzrkv.food_delivery.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;

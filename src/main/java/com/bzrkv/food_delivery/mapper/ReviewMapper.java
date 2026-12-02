@@ -2,7 +2,6 @@ package com.bzrkv.food_delivery.mapper;
 
 import com.bzrkv.food_delivery.dto.response.ReviewResponseDTO;
 import com.bzrkv.food_delivery.model.Review;
-import jakarta.xml.bind.annotation.XmlSchemaTypes;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
