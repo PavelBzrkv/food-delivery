@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout repository
@@ -24,4 +24,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run tests
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
         run: ./gradlew test --no-daemon

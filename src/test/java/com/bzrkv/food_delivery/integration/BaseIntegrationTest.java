@@ -14,7 +14,4 @@ static final PostgreSQLContainer<?> postgresContainer = new PostgreSQLContainer<
 static {
     postgresContainer.start();
 }
-
-
-
 }

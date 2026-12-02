@@ -1,3 +1,5 @@
+[![Java CI with Gradle](https://github.com/PavelBzrkv/food-delivery/actions/workflows/ci.yml/badge.svg)](https://github.com/PavelBzrkv/food-delivery/actions/workflows/ci.yml)
+
 # 🍔 Food Delivery API
 
 REST API бэкенда для сервиса заказа и доставки еды. Проект спроектирован с учётом лучших практик коммерческой разработки на Spring Boot: слоистая архитектура, ролевая безопасность на базе JWT, контроль миграций БД, автоматическое тестирование (Testcontainers) и полная контейнеризация через Docker Compose.
