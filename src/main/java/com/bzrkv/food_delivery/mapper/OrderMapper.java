@@ -10,28 +10,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
 
-//    default OrderResponseDTO mapToResponseDTO(Order currentOrder) {
-//        OrderResponseDTO orderResponseDTO = new OrderResponseDTO();
-//        orderResponseDTO.setId(currentOrder.getId());
-//        orderResponseDTO.setOrderStatus(currentOrder.getStatus());
-//        orderResponseDTO.setLocalDateTime(currentOrder.getCreatedAt());
-//        orderResponseDTO.setTotalPrice(currentOrder.getTotalPrice());
-//        orderResponseDTO.setUserId(currentOrder.getUser().getId());
-//        orderResponseDTO.setUsername(currentOrder.getUser().getUsername());
-//
-//        List<OrderItemResponseDTO> dtoList = new ArrayList<>();
-//        for (OrderItem item : currentOrder.getOrderItems()) {
-//            OrderItemResponseDTO itemDTO = new OrderItemResponseDTO();
-//            itemDTO.setId(item.getId());
-//            itemDTO.setName(item.getDish().getName());
-//            itemDTO.setPrice(item.getDish().getPrice());
-//            itemDTO.setQuantity(item.getQuantity());
-//            dtoList.add(itemDTO);
-//        }
-//        orderResponseDTO.setDtoList(dtoList);
-//        return orderResponseDTO;
-//    }
-
     @Mapping(target = "orderStatus", source = "status")
     @Mapping(target = "localDateTime", source = "createdAt")
     @Mapping(target = "userId", source = "user.id")
